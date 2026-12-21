@@ -36,8 +36,41 @@ jobs:
             libelf-dev ecj fastjar java-propose-classpath python3-pyelftools \
             qemu-system-x86 ovmf fdisk
           df -h
-      - name: Build locked sources
-        run: bash scripts/build.sh
+      - name: Choose parallelism for available memory
+        run: |
+          jobs=$(nproc)
+          memory_kib=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)
+          if [ "$memory_kib" -lt 12582912 ]; then jobs=2; fi
+          if [ "$jobs" -gt 4 ]; then jobs=4; fi
+          echo "BUILD_JOBS=$jobs" >> "$GITHUB_ENV"
+          nproc
+          free -h
+      - name: Restore compiler and source caches
+        id: build-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            build/openwrt/dl
+            build/openwrt/staging_dir
+            build/openwrt/build_dir/host*
+            build/openwrt/build_dir/toolchain-*
+            build/openwrt/tmp/go-build
+          key: owrt-host-v1-${{ runner.os }}-${{ hashFiles('sources.lock.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            owrt-host-v1-${{ runner.os }}-${{ hashFiles('sources.lock.json') }}-
+      - name: Prepare locked sources and validate configuration
+        run: |
+          set -o pipefail
+          mkdir -p logs
+          python3 scripts/prepare.py 2>&1 | tee logs/prepare.log
+      - name: Download and verify source archives
+        run: |
+          set -o pipefail
+          make -C build/openwrt download -j8 2>&1 | tee logs/download.log
+      - name: Compile firmware
+        run: bash scripts/compile.sh
+      - name: Validate images and package manifests
+        run: python3 scripts/collect.py
       - name: Boot BIOS and UEFI images in QEMU
         run: python3 scripts/smoke.py
       - name: Preserve logs on success or failure
@@ -51,7 +84,20 @@ jobs:
             build/openwrt/logs/
           if-no-files-found: warn
           retention-days: 14
-      - name: Upload firmware artifact
+      - name: Save compiler and source caches
+        if: ${{ always() && !cancelled() }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            build/openwrt/dl
+            build/openwrt/staging_dir
+            build/openwrt/build_dir/host*
+            build/openwrt/build_dir/toolchain-*
+            build/openwrt/tmp/go-build
+          key: ${{ steps.build-cache.outputs.cache-primary-key }}
+      - name: Upload firmware build artifact
+        if: ${{ always() && hashFiles('dist/*.img.gz') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: firmware-${{ github.run_id }}-${{ github.run_attempt }}

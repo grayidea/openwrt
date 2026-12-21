@@ -48,6 +48,16 @@ for old, new in [('zh-cn', 'zh_Hans'), ('zh-tw', 'zh_Hant')]:
     po = BUILD / 'feeds/passwall2/luci-app-passwall2/po'
     if (po / old).is_dir() and not (po / new).exists():
         (po / old).rename(po / new)
+# Xray 26.11.9 declares go 1.27. The feed defaults to 1.26.12 and
+# GOTOOLCHAIN=local, so explicitly select the already pinned official 1.27 host.
+xray_recipe = BUILD / 'feeds/passwall_packages/xray-core/Makefile'
+xray_text = xray_recipe.read_text()
+old_go = 'PKG_BUILD_DEPENDS:=golang/host'
+new_go = 'PKG_BUILD_DEPENDS:=golang1.27/host'
+if old_go in xray_text:
+    xray_recipe.write_text(xray_text.replace(old_go, new_go))
+elif new_go not in xray_text:
+    raise SystemExit('Unexpected Xray build dependency; review compiler compatibility')
 run('./scripts/feeds', 'update', '-i', cwd=BUILD)
 run('./scripts/feeds', 'install', '-a', '-p', 'packages', cwd=BUILD)
 run('./scripts/feeds', 'install', '-a', '-p', 'luci', cwd=BUILD)
