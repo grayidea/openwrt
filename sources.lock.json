@@ -1,0 +1,13 @@
+{
+  "openwrt": {"url": "https://github.com/openwrt/openwrt.git", "commit": "9b2171e9c4934faed2e074f9075c26686b55b505", "version": "25.12.7"},
+  "feeds": {
+    "packages": {"url": "https://github.com/openwrt/packages.git", "commit": "68f46d5b72031fee03fb43cce1ec09899c4e7dc2"},
+    "luci": {"url": "https://github.com/openwrt/luci.git", "commit": "4574ce50db23612dffab7edd4ea2c3ac4bdc72c6"},
+    "routing": {"url": "https://github.com/openwrt/routing.git", "commit": "bfe1c696846e6c5bf69df97d155f639879cf9729"},
+    "nikki": {"url": "https://github.com/nikkinikki-org/OpenWrt-nikki.git", "commit": "2f47af550bc2562f103b4966f494e456b0e0b931"},
+    "openclash": {"url": "https://github.com/vernesong/OpenClash.git", "commit": "e553e82e01c697aefbe1555261a503f425e00ccd"},
+    "homeproxy": {"url": "https://github.com/immortalwrt/homeproxy.git", "commit": "fadaa676104f59ff6ace480a780a258d846d0aec"},
+    "passwall_packages": {"url": "https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git", "commit": "c64fa3fe4454989e709855d18fd2a4392351fdf5"},
+    "passwall2": {"url": "https://github.com/Openwrt-Passwall/openwrt-passwall2.git", "commit": "8b682d0f19c548f48641e4f4016f7ac39c6e35e3"}
+  }
+}

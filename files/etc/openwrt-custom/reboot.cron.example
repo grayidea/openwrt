@@ -1,0 +1,2 @@
+# Optional: copy this line into LuCI > System > Scheduled Tasks to reboot daily at 04:30.
+# 30 4 * * * /sbin/reboot
