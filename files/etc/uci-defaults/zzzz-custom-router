@@ -67,4 +67,5 @@ ACME
 # IPv6 client is in the trusted LAN zone; it does not advertise itself as a router.
 uci -q add_list firewall.@zone[0].network='lan6'
 uci commit firewall
+touch /etc/openwrt-custom/defaults-applied
 exit 0

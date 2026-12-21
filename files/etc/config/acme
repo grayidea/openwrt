@@ -1,0 +1,2 @@
+config acme
+ option debug '0'

@@ -52,7 +52,7 @@ for mode in ('bios', 'uefi'):
             "/usr/bin/sing-box version && /usr/bin/xray version && fw4 check"
         )
         # Split the output marker to avoid matching the echoed command itself.
-        script = '\n' + check + "; r=$?; printf '\\nSMOKE_%s=%s\\n' RESULT \"$r\"\n"
+        script = '\nfor n in $(seq 1 120); do [ -f /etc/openwrt-custom/defaults-applied ] && break; sleep 1; done; ' + check + "; r=$?; printf '\\nSMOKE_%s=%s\\n' RESULT \"$r\"\n"
         process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         selector = selectors.DefaultSelector()
         selector.register(process.stdout, selectors.EVENT_READ)
