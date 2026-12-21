@@ -29,7 +29,7 @@ IPv6 地址与默认路由仍依赖主路由提供的 RA / DHCPv6；本固件不
 | OpenWrt / LuCI / 基础软件 | openwrt 组织 | 官方稳定版及该版本固定的 packages/luci/routing feed |
 | Nikki | nikkinikki-org/OpenWrt-nikki | 固定 commit；mihomo-meta 1.19.35，由源码构建 |
 | OpenClash | vernesong/OpenClash | 固定 commit；`/etc/openclash/core/clash_meta` 指向本机 `/usr/libexec/mihomo` |
-| HomeProxy | immortalwrt/homeproxy | 固定 commit；使用共享 sing-box |
+| HomeProxy | immortalwrt/homeproxy | 固定 commit；作为独立 package 放入源码树，使用共享 sing-box |
 | PassWall2 | Openwrt-Passwall/openwrt-passwall2 | 固定 commit；nftables 模式，Xray 与 sing-box |
 | PassWall 核心软件 | Openwrt-Passwall/openwrt-passwall-packages | 只覆盖 sing-box、xray-core、chinadns-ng、geoview、tcping、v2ray-geodata 配方 |
 

@@ -30,11 +30,17 @@ def checkout(spec, dest):
 
 checkout(LOCK['openwrt'], BUILD)
 # Official release feeds are already pinned. Install ordinary feeds before explicit overrides.
-feeds = LOCK['feeds']
+feeds = {name: spec for name, spec in LOCK['feeds'].items() if name != 'homeproxy'}
 (BUILD / 'feeds.conf').write_text(''.join(
     f"src-git {name} {spec['url']}^{spec['commit']}\n" for name, spec in feeds.items()))
 for name, spec in feeds.items():
     checkout(spec, BUILD / 'feeds' / name)
+# HomeProxy is a standalone package, not a multi-package feed. The feed scanner
+# cannot index its root Makefile; place the locked checkout directly in package/.
+old_homeproxy = BUILD / 'feeds/homeproxy'
+if old_homeproxy.exists():
+    shutil.rmtree(old_homeproxy)
+checkout(LOCK['feeds']['homeproxy'], BUILD / 'package/custom/luci-app-homeproxy')
 # PassWall2 still uses legacy PO directory names. Official LuCI enumerates only
 # zh_Hans/zh_Hant, mapping them to the existing zh-cn/zh-tw package names.
 # This is an explicit local compatibility patch on top of the locked revision.
@@ -51,7 +57,6 @@ for name, packages in {
     'passwall_packages': ['sing-box', 'xray-core', 'chinadns-ng', 'geoview', 'tcping', 'v2ray-geodata'],
     'nikki': ['mihomo-meta', 'nikki', 'luci-app-nikki'],
     'openclash': ['luci-app-openclash'],
-    'homeproxy': ['luci-app-homeproxy'],
     'passwall2': ['luci-app-passwall2'],
 }.items():
     # -f overrides core packages, but does NOT replace an already installed feed
@@ -59,8 +64,7 @@ for name, packages in {
     run('./scripts/feeds', 'uninstall', *packages, cwd=BUILD)
     run('./scripts/feeds', 'install', '-f', '-p', name, *packages, cwd=BUILD)
     for package in packages:
-        source_dir = 'homeproxy' if package == 'luci-app-homeproxy' else package
-        link = BUILD / 'package/feeds' / name / source_dir
+        link = BUILD / 'package/feeds' / name / package
         if not link.is_symlink():
             raise SystemExit(f'Required feed recipe not installed: {link}')
 shutil.copy2(ROOT / 'config/x86_64.config', BUILD / '.config')
