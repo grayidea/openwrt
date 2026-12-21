@@ -35,6 +35,13 @@ feeds = LOCK['feeds']
     f"src-git {name} {spec['url']}^{spec['commit']}\n" for name, spec in feeds.items()))
 for name, spec in feeds.items():
     checkout(spec, BUILD / 'feeds' / name)
+# PassWall2 still uses legacy PO directory names. Official LuCI enumerates only
+# zh_Hans/zh_Hant, mapping them to the existing zh-cn/zh-tw package names.
+# This is an explicit local compatibility patch on top of the locked revision.
+for old, new in [('zh-cn', 'zh_Hans'), ('zh-tw', 'zh_Hant')]:
+    po = BUILD / 'feeds/passwall2/luci-app-passwall2/po'
+    if (po / old).is_dir() and not (po / new).exists():
+        (po / old).rename(po / new)
 run('./scripts/feeds', 'update', '-i', cwd=BUILD)
 run('./scripts/feeds', 'install', '-a', '-p', 'packages', cwd=BUILD)
 run('./scripts/feeds', 'install', '-a', '-p', 'luci', cwd=BUILD)
@@ -47,7 +54,14 @@ for name, packages in {
     'homeproxy': ['luci-app-homeproxy'],
     'passwall2': ['luci-app-passwall2'],
 }.items():
+    # -f overrides core packages, but does NOT replace an already installed feed
+    # source. Remove existing feed links first so the intended recipe wins.
+    run('./scripts/feeds', 'uninstall', *packages, cwd=BUILD)
     run('./scripts/feeds', 'install', '-f', '-p', name, *packages, cwd=BUILD)
+    for package in packages:
+        link = BUILD / 'package/feeds' / name / package
+        if not link.is_symlink():
+            raise SystemExit(f'Required feed recipe not installed: {link}')
 shutil.copy2(ROOT / 'config/x86_64.config', BUILD / '.config')
 shutil.copytree(ROOT / 'files', BUILD / 'files', dirs_exist_ok=True)
 run('make', 'defconfig', cwd=BUILD)

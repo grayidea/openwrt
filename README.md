@@ -37,6 +37,8 @@ IPv6 地址与默认路由仍依赖主路由提供的 RA / DHCPv6；本固件不
 
 Nikki 上游要求 OpenWrt ≥24.10、Linux ≥5.13、firewall4，满足本工程选型。OpenClash 和 PassWall2 均有 nftables 模式；HomeProxy 使用 firewall4 + nft-tproxy。`dnsmasq-full` 替代 `dnsmasq`，共享的 sing-box 和 Mihomo 各只安装一个版本，禁用 PassWall2 iptables 透明代理选项，不引入 legacy 防火墙。VirtIO 网卡、块设备和 SCSI 驱动由官方 x86_64 内核内建，无需请求不存在的 kmod-virtio 软件包。
 
+构建脚本显式将 PassWall2 的旧中文翻译目录名 `zh-cn/zh-tw` 转为官方 LuCI 识别的 `zh_Hans/zh_Hant`，产出的语言包名称保持不变。覆盖共享内核配方前先卸载旧 feed 链接，避免 `feeds install -f` 未替换已有 feed 包。
+
 这些是源码依赖审查结论，不等同于所有协议、节点、DNS 服务商均已实测兼容。最终由 `make defconfig` 严格检查每项请求、固件打包的文件冲突检查、最终 manifest 检查、双启动模式 QEMU 测试逐步确认。四款代理只能择一启用；同时运行会争用 DNS、策略路由、端口和 nftables 规则。要切换插件，先停用当前插件并确认其规则清理完成，再启用另一个。
 
 ## 自动编译与发布
