@@ -1,0 +1,12 @@
+--- a/build.zig
++++ b/build.zig
+@@ -501,8 +501,7 @@
+ }
+ 
+ fn get_commit_id() []const u8 {
+-    const str = exec_command(&.{ "git", "rev-parse", "--short", "HEAD" }, null) catch "unknown";
+-    return trim_whitespace(str);
++    return "23af4b1b924fd06c67997fe35840ec7f8064ca31";
+ }
+ 
+ fn gen_modules_zig() void {

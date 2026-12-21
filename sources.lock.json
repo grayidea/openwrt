@@ -1,13 +1,67 @@
 {
-  "openwrt": {"url": "https://github.com/openwrt/openwrt.git", "commit": "9b2171e9c4934faed2e074f9075c26686b55b505", "version": "25.12.7"},
+  "openwrt": {
+    "url": "https://github.com/openwrt/openwrt.git",
+    "commit": "9b2171e9c4934faed2e074f9075c26686b55b505",
+    "version": "25.12.7"
+  },
   "feeds": {
-    "packages": {"url": "https://github.com/openwrt/packages.git", "commit": "68f46d5b72031fee03fb43cce1ec09899c4e7dc2"},
-    "luci": {"url": "https://github.com/openwrt/luci.git", "commit": "4574ce50db23612dffab7edd4ea2c3ac4bdc72c6"},
-    "routing": {"url": "https://github.com/openwrt/routing.git", "commit": "bfe1c696846e6c5bf69df97d155f639879cf9729"},
-    "nikki": {"url": "https://github.com/nikkinikki-org/OpenWrt-nikki.git", "commit": "2f47af550bc2562f103b4966f494e456b0e0b931"},
-    "openclash": {"url": "https://github.com/vernesong/OpenClash.git", "commit": "e553e82e01c697aefbe1555261a503f425e00ccd"},
-    "homeproxy": {"url": "https://github.com/immortalwrt/homeproxy.git", "commit": "fadaa676104f59ff6ace480a780a258d846d0aec"},
-    "passwall_packages": {"url": "https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git", "commit": "c64fa3fe4454989e709855d18fd2a4392351fdf5"},
-    "passwall2": {"url": "https://github.com/Openwrt-Passwall/openwrt-passwall2.git", "commit": "8b682d0f19c548f48641e4f4016f7ac39c6e35e3"}
+    "packages": {
+      "url": "https://github.com/openwrt/packages.git",
+      "commit": "68f46d5b72031fee03fb43cce1ec09899c4e7dc2"
+    },
+    "luci": {
+      "url": "https://github.com/openwrt/luci.git",
+      "commit": "4574ce50db23612dffab7edd4ea2c3ac4bdc72c6"
+    },
+    "routing": {
+      "url": "https://github.com/openwrt/routing.git",
+      "commit": "bfe1c696846e6c5bf69df97d155f639879cf9729"
+    },
+    "nikki": {
+      "url": "https://github.com/nikkinikki-org/OpenWrt-nikki.git",
+      "commit": "2f47af550bc2562f103b4966f494e456b0e0b931"
+    },
+    "openclash": {
+      "url": "https://github.com/vernesong/OpenClash.git",
+      "commit": "e553e82e01c697aefbe1555261a503f425e00ccd"
+    },
+    "homeproxy": {
+      "url": "https://github.com/immortalwrt/homeproxy.git",
+      "commit": "fadaa676104f59ff6ace480a780a258d846d0aec"
+    },
+    "passwall_packages": {
+      "url": "https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git",
+      "commit": "c64fa3fe4454989e709855d18fd2a4392351fdf5"
+    },
+    "passwall2": {
+      "url": "https://github.com/Openwrt-Passwall/openwrt-passwall2.git",
+      "commit": "8b682d0f19c548f48641e4f4016f7ac39c6e35e3"
+    }
+  },
+  "extra_sources": {
+    "chinadns-ng": {
+      "url": "https://github.com/zfl9/chinadns-ng.git",
+      "commit": "23af4b1b924fd06c67997fe35840ec7f8064ca31",
+      "version": "2025.08.09",
+      "archive_url": "https://codeload.github.com/zfl9/chinadns-ng/tar.gz/23af4b1b924fd06c67997fe35840ec7f8064ca31",
+      "archive_file": "chinadns-ng-23af4b1b924fd06c67997fe35840ec7f8064ca31.tar.gz",
+      "sha256": "c5403a9f57acc042eabe1a17a6021ec50a1b9113fbd5802f8ac698a2dbf7ce16"
+    },
+    "wolfssl-chinadns": {
+      "url": "https://github.com/wolfSSL/wolfssl.git",
+      "commit": "decea12e223869c8f8f3ab5a53dc90b69f436eb2",
+      "version": "5.8.2",
+      "archive_url": "https://codeload.github.com/wolfSSL/wolfssl/tar.gz/refs/tags/v5.8.2-stable",
+      "archive_file": "chinadns-wolfssl-5.8.2-stable.tar.gz",
+      "sha256": "3ef126e3466e2f8f6ebb62b916a7f8fb26c6709dbdf2b63a167759f2fdb53068"
+    }
+  },
+  "build_tools": {
+    "zig-chinadns": {
+      "version": "0.10.1",
+      "archive_url": "https://ziglang.org/download/0.10.1/zig-linux-x86_64-0.10.1.tar.xz",
+      "archive_file": "zig-linux-x86_64-0.10.1.tar.xz",
+      "sha256": "6699f0e7293081b42428f32c9d9c983854094bd15fee5489f12c4cf4518cc380"
+    }
   }
 }

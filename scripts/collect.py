@@ -28,7 +28,8 @@ for p in manifests:
 manifest = '\n'.join(p.read_text() for p in manifests)
 required = ['luci-app-nikki', 'luci-app-openclash', 'luci-app-homeproxy', 'luci-app-passwall2',
             'mihomo-meta', 'sing-box', 'xray-core', 'dnsmasq-full', 'firewall4',
-            'acme-acmesh', 'acme-acmesh-dnsapi', 'luci-app-acme']
+            'acme-acmesh', 'acme-acmesh-dnsapi', 'luci-app-acme', 'chinadns-ng',
+            'nikki', 'ruby', 'ruby-yaml', 'kmod-nft-tproxy', 'kmod-nft-socket', 'kmod-tun']
 names = {line.split()[0] for line in manifest.splitlines() if line.strip()}
 missing = set(required) - names
 if missing:

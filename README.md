@@ -31,7 +31,7 @@ IPv6 地址与默认路由仍依赖主路由提供的 RA / DHCPv6；本固件不
 | OpenClash | vernesong/OpenClash | 固定 commit；`/etc/openclash/core/clash_meta` 指向本机 `/usr/libexec/mihomo` |
 | HomeProxy | immortalwrt/homeproxy | 固定 commit；作为独立 package 放入源码树，使用共享 sing-box |
 | PassWall2 | Openwrt-Passwall/openwrt-passwall2 | 固定 commit；nftables 模式，Xray 与 sing-box |
-| PassWall 核心软件 | Openwrt-Passwall/openwrt-passwall-packages | 只覆盖 sing-box、xray-core、chinadns-ng、geoview、tcping、v2ray-geodata 配方 |
+| PassWall 核心软件 | Openwrt-Passwall/openwrt-passwall-packages | 只覆盖 sing-box、xray-core、geoview、tcping、v2ray-geodata 配方 |
 
 全部 Git commit 见 `sources.lock.json`；上游配方继续固定核心版本及下载哈希。不要把固定 tag 更新当作自动更新策略。更新时必须审查 commit 和下载哈希，并重新编译、运行测试。
 
@@ -40,6 +40,8 @@ Nikki 上游要求 OpenWrt ≥24.10、Linux ≥5.13、firewall4，满足本工�
 Xray 26.11.9 的 `go.mod` 要求 Go 1.27，构建脚本将该配方的宿主依赖明确指定为同一官方锁定 feed 内的 `golang1.27/host`（1.27.5）；其他核心继续使用默认 Go 1.26.12，不修改核心源码或降低其 Go 版本要求。
 
 构建脚本显式将 PassWall2 的旧中文翻译目录名 `zh-cn/zh-tw` 转为官方 LuCI 识别的 `zh_Hans/zh_Hant`，产出的语言包名称保持不变。覆盖共享内核配方前先卸载旧 feed 链接，避免 `feeds install -f` 未替换已有 feed 包。
+
+ChinaDNS-NG 不采用 PassWall feed 的预编译二进制配方，而是从上游 `23af4b1b924fd06c67997fe35840ec7f8064ca31` 编译，保留 DoT、IPv6 和 nftset 支持。其固定 WolfSSL 源码及主机 Zig 编译器均校验 SHA256，Zig 只作为构建主机工具，不进入固件。CI 在完整构建前先编译并运行这一组件的版本检查。Ruby 保留，但关闭可选 YJIT，避免为 YAML 解析功能引入整套 Rust/LLVM 构建。
 
 这些是源码依赖审查结论，不等同于所有协议、节点、DNS 服务商均已实测兼容。最终由 `make defconfig` 严格检查每项请求、固件打包的文件冲突检查、最终 manifest 检查、双启动模式 QEMU 测试逐步确认。四款代理只能择一启用；同时运行会争用 DNS、策略路由、端口和 nftables 规则。要切换插件，先停用当前插件并确认其规则清理完成，再启用另一个。
 

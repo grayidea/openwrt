@@ -41,6 +41,7 @@ old_homeproxy = BUILD / 'feeds/homeproxy'
 if old_homeproxy.exists():
     shutil.rmtree(old_homeproxy)
 checkout(LOCK['feeds']['homeproxy'], BUILD / 'package/custom/luci-app-homeproxy')
+shutil.copytree(ROOT / 'packages', BUILD / 'package/custom', dirs_exist_ok=True)
 # PassWall2 still uses legacy PO directory names. Official LuCI enumerates only
 # zh_Hans/zh_Hant, mapping them to the existing zh-cn/zh-tw package names.
 # This is an explicit local compatibility patch on top of the locked revision.
@@ -64,7 +65,7 @@ run('./scripts/feeds', 'install', '-a', '-p', 'luci', cwd=BUILD)
 run('./scripts/feeds', 'install', '-a', '-p', 'routing', cwd=BUILD)
 # Never globally install passwall-packages: deliberately replace just required shared cores.
 for name, packages in {
-    'passwall_packages': ['sing-box', 'xray-core', 'chinadns-ng', 'geoview', 'tcping', 'v2ray-geodata'],
+    'passwall_packages': ['sing-box', 'xray-core', 'geoview', 'tcping', 'v2ray-geodata'],
     'nikki': ['mihomo-meta', 'nikki', 'luci-app-nikki'],
     'openclash': ['luci-app-openclash'],
     'passwall2': ['luci-app-passwall2'],
