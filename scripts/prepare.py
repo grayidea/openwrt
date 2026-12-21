@@ -59,7 +59,8 @@ for name, packages in {
     run('./scripts/feeds', 'uninstall', *packages, cwd=BUILD)
     run('./scripts/feeds', 'install', '-f', '-p', name, *packages, cwd=BUILD)
     for package in packages:
-        link = BUILD / 'package/feeds' / name / package
+        source_dir = 'homeproxy' if package == 'luci-app-homeproxy' else package
+        link = BUILD / 'package/feeds' / name / source_dir
         if not link.is_symlink():
             raise SystemExit(f'Required feed recipe not installed: {link}')
 shutil.copy2(ROOT / 'config/x86_64.config', BUILD / '.config')
