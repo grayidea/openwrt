@@ -10,6 +10,7 @@ import tempfile
 import time
 
 root = pathlib.Path(__file__).resolve().parents[1]
+expected_version = json.loads((root / 'sources.lock.json').read_text())['openwrt']['version']
 logs = root / 'logs'
 logs.mkdir(exist_ok=True)
 for mode in ('bios', 'uefi'):
@@ -38,6 +39,7 @@ for mode in ('bios', 'uefi'):
             command += ['-drive', f'if=pflash,format=raw,readonly=on,file={code}',
                         '-drive', f'if=pflash,format=raw,file={variables}']
         check = (
+            f"test \"$(ubus call system board | jsonfilter -e '@.release.version')\" = '{expected_version}' && "
             "test \"$(uci -q get network.lan.ipaddr)\" = 192.168.1.2 && "
             "test \"$(uci -q get network.lan.gateway)\" = 192.168.1.1 && "
             "test \"$(uci -q get dhcp.lan.ignore)\" = 1 && "

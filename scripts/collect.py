@@ -15,11 +15,28 @@ dist.mkdir()
 lock = json.loads((root / 'sources.lock.json').read_text())
 version = lock['openwrt']['version']
 prefix = f'openwrt-{version}-x86-64-generic-ext4-combined'
+native_prefix = 'openwrt-x86-64-generic-ext4-combined'
+image_names = []
 for suffix in ('.img.gz', '-efi.img.gz'):
-    image = target / (prefix + suffix)
-    if not image.is_file():
-        raise SystemExit('Missing image: ' + str(image))
-    shutil.copy2(image, dist / image.name)
+    candidates = [target / (p + suffix) for p in (prefix, native_prefix)]
+    matches = [p for p in candidates if p.is_file()]
+    if len(matches) != 1:
+        available = sorted(p.name for p in target.glob('*.img.gz'))
+        raise SystemExit(f'Expected exactly one image for {suffix}; '
+                         f'found {[p.name for p in matches]}; available: {available}')
+    image = matches[0]
+    output_name = prefix + suffix
+    shutil.copy2(image, dist / output_name)
+    image_names.append((image.name, output_name))
+    print(f'Collected {image.name} -> {output_name}')
+# Verify the source checkout and, when available, OpenWrt's own image metadata.
+source_revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=build, text=True).strip()
+if source_revision != lock['openwrt']['commit']:
+    raise SystemExit('OpenWrt checkout differs from sources.lock.json')
+if (target / 'profiles.json').is_file():
+    profiles = json.loads((target / 'profiles.json').read_text())
+    if profiles.get('version_number') != version:
+        raise SystemExit('Image profile version differs from sources.lock.json')
 manifests = list(target.glob('*.manifest'))
 if not manifests:
     raise SystemExit('Missing installed package manifest')
@@ -46,6 +63,8 @@ revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=
     f'# OpenWrt {version} custom PVE x86_64\n\n'
     f'Project commit: `{revision}`\n\n'
     f'OpenWrt commit: `{lock["openwrt"]["commit"]}`\n\n'
+    'Native image names (file bytes are preserved):\n' +
+    ''.join(f'- `{native}` -> `{output}`\n' for native, output in image_names) + '\n' +
     'ext4; root partition 2048 MiB; kernel/boot partition 64 MiB.\n\n'
     'Build: successful (images and package manifest checked).\n\n'
     'PVE boot: NOT VERIFIED. QEMU results, when present, are separate smoke tests.\n\n'

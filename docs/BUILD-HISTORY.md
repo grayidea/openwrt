@@ -9,7 +9,7 @@
 | [50827283662](https://github.com/grayidea/openwrt/actions/runs/50827283662) | 主动取消 | 此任务仍含相同 HomeProxy 接入问题，取消以避免重复消耗资源。 |
 | [50828136874](https://github.com/grayidea/openwrt/actions/runs/50828136874) | 主动取消 | 日志显示耗时主要落在 Ruby 可选 YJIT 拉入的 Rust/LLVM 构建；另在源码审查中发现 Xray 需要 Go 1.27，默认工具链仅 1.26.12。随后关闭非必需 YJIT，并只为 Xray 选用官方 feed 内的 Go 1.27.5。不能将取消记录称作 Xray 的实际编译失败。 |
 | [50859557045](https://github.com/grayidea/openwrt/actions/runs/50859557045) | 主动取消 | 审查发现 ChinaDNS-NG 上游 feed 配方使用预编译二进制，与本工程源码构建要求不符；改为锁定源码及 SHA256，先单独做源码构建预检。 |
-| [50861232392](https://github.com/grayidea/openwrt/actions/runs/50861232392) | 运行中 | 构建提交 `3a4eec429d137bdfa342f5e2689c625a08125fc6`；包含 Go 版本修正、ChinaDNS 源码构建、Ruby YJIT 关闭、构建缓存及细分阶段。尚未确认固件生成。 |
+| [50861232392](https://github.com/grayidea/openwrt/actions/runs/50861232392) | 后处理失败；编译步骤成功 | 构建提交 `3a4eec429d137bdfa342f5e2689c625a08125fc6`。日志确认生成 BIOS/UEFI 两种 ext4 镜像，但原生源码构建文件名不带版本号，收集脚本错误地只查找带版本号文件，导致校验阶段失败，QEMU 和 Release 未执行。约 5.3 GB 构建缓存已保存。已修正双命名兼容、增加 6 项回归测试，并保留后处理失败时的原始镜像。 |
 
 修复保留四款代理插件及其必需核心，没有关闭严格检查来跳过错误。
 

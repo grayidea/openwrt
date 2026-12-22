@@ -45,6 +45,8 @@ jobs:
           echo "BUILD_JOBS=$jobs" >> "$GITHUB_ENV"
           nproc
           free -h
+      - name: Test firmware collection rules
+        run: python3 -m unittest discover -s tests -v
       - name: Restore compiler and source caches
         id: build-cache
         uses: actions/cache/restore@v4
@@ -75,6 +77,7 @@ jobs:
       - name: Compile firmware
         run: bash scripts/compile.sh
       - name: Validate images and package manifests
+        id: collect
         run: python3 scripts/collect.py
       - name: Boot BIOS and UEFI images in QEMU
         run: python3 scripts/smoke.py
@@ -107,6 +110,19 @@ jobs:
         with:
           name: firmware-${{ github.run_id }}-${{ github.run_attempt }}
           path: dist/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve native firmware if collection fails
+        if: ${{ always() && steps.collect.outcome == 'failure' && hashFiles('build/openwrt/bin/targets/x86/64/*.img.gz') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-firmware-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            build/openwrt/bin/targets/x86/64/*.img.gz
+            build/openwrt/bin/targets/x86/64/*.manifest
+            build/openwrt/bin/targets/x86/64/*.buildinfo
+            build/openwrt/bin/targets/x86/64/profiles.json
+            build/openwrt/bin/targets/x86/64/sha256sums
           if-no-files-found: error
           retention-days: 14
       - name: Publish GitHub Release
