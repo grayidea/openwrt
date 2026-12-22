@@ -1,0 +1,63 @@
+name: Verify and release existing firmware
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Successful compile/image-validation run whose firmware artifact should be verified
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run collection and serial-console regression tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Install isolated boot-test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 ovmf fdisk
+      - name: Download and verify the original build artifact
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+        run: python3 scripts/verify_artifact.py download --run-id "$BUILD_RUN_ID"
+      - name: Boot the original BIOS and UEFI images in QEMU
+        run: python3 scripts/smoke.py
+      - name: Verify unchanged image bytes and finalize provenance
+        run: python3 scripts/verify_artifact.py finalize
+      - name: Preserve verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: logs/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload verified firmware and evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-firmware-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish the verified original firmware
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          FIRMWARE_SHA: ${{ steps.source.outputs.source_sha }}
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("sources.lock.json"))["openwrt"]["version"])')
+          tag="openwrt-${version}-${BUILD_RUN_ID}-verified-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" dist/* --target "$FIRMWARE_SHA" \
+            --title "OpenWrt ${version} PVE x86_64 (QEMU verified)" \
+            --notes-file dist/VERSION.md

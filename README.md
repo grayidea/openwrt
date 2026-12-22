@@ -99,3 +99,7 @@ qm importdisk 102 openwrt-25.12.7-x86-64-generic-ext4-combined-efi.img local-lvm
 在「服务 → ACME」填入自己的邮箱、域名、DNS API 类型和权限最小化的凭据，再启用证书配置。默认移除上游带的示例 DNS API 账号及密码。ACME 服务负责建立每日续期任务；没有启用的证书配置时不会申请证书。证书申请需要可用 DNS、外网连接、正确时间和对应域名权限，不保证每个 DNS API 均已实测。申请成功后按需求在 LuCI/uhttpd 中配置证书路径和重载动作。
 
 「系统 → 计划任务」可增加 `30 4 * * * /sbin/reboot`（每日北京时间 04:30）。默认仅提供注释示例 `/etc/openwrt-custom/reboot.cron.example`，不自动重启。未加入第三方主题、远程管理代理或其他无关服务。
+
+## 复用已编译镜像验证
+
+若编译和镜像校验已成功，仅启动测试脚本出现错误，可运行 Actions 的 `Verify and release existing firmware`，输入原构建 run ID。该流程核验原始 artifact 的 SHA256、源码 commit、锁文件和配置，重新启动 BIOS/UEFI 镜像，确认镜像字节未改变后发布。Release 保留原固件 commit，另记验证脚本 commit；不会重新编译，也不会跳过启动测试。测试脚本修复提交使用 `[skip ci]` 避免触发完整构建，独立验证流程通过手动触发执行。

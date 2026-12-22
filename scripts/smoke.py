@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from serial_console import ConsoleHandshake, guest_command, guest_readiness
 
 root = pathlib.Path(__file__).resolve().parents[1]
 expected_version = json.loads((root / 'sources.lock.json').read_text())['openwrt']['version']
@@ -38,7 +39,9 @@ for mode in ('bios', 'uefi'):
             shutil.copy2(vars_src, variables)
             command += ['-drive', f'if=pflash,format=raw,readonly=on,file={code}',
                         '-drive', f'if=pflash,format=raw,file={variables}']
+        ready = guest_readiness()
         check = (
+            ready + ' && '
             f"test \"$(ubus call system board | jsonfilter -e '@.release.version')\" = '{expected_version}' && "
             "test \"$(uci -q get network.lan.ipaddr)\" = 192.168.1.2 && "
             "test \"$(uci -q get network.lan.gateway)\" = 192.168.1.1 && "
@@ -54,13 +57,13 @@ for mode in ('bios', 'uefi'):
             "/usr/bin/sing-box version && /usr/bin/xray version && fw4 check"
         )
         # Split the output marker to avoid matching the echoed command itself.
-        script = '\nfor n in $(seq 1 120); do [ -f /etc/openwrt-custom/defaults-applied ] && break; sleep 1; done; ' + check + "; r=$?; printf '\\nSMOKE_%s=%s\\n' RESULT \"$r\"\n"
+        script = '\nfor n in $(seq 1 180); do ' + ready + ' && break; sleep 1; done; ' + check + "; r=$?; printf '\\nSMOKE_%s=%s\\n' RESULT \"$r\"\n"
         process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         selector = selectors.DefaultSelector()
         selector.register(process.stdout, selectors.EVENT_READ)
         output = bytearray()
-        sent = False
-        deadline = time.monotonic() + 240
+        console = ConsoleHandshake(guest_command(script))
+        deadline = time.monotonic() + 300
         try:
             while time.monotonic() < deadline:
                 if process.poll() is not None:
@@ -70,16 +73,17 @@ for mode in ('bios', 'uefi'):
                     if not block:
                         continue
                     output.extend(block)
-                    if not sent and b'Please press Enter' in output:
-                        process.stdin.write(script.encode())
+                    for message in console.feed(block):
+                        process.stdin.write(message)
                         process.stdin.flush()
-                        sent = True
-                if b'SMOKE_RESULT=0' in output:
+                if console.result is not None:
                     break
-            (logs / f'qemu-{mode}.log').write_bytes(output)
-            if b'SMOKE_RESULT=0' not in output:
-                raise SystemExit(f'{mode} smoke test failed; inspect logs/qemu-{mode}.log')
+            if console.result != 0:
+                raise SystemExit(f'{mode} smoke failed: shell commands sent={console.command_sent}, '
+                                 f'guest result={console.result}; inspect logs/qemu-{mode}.log')
         finally:
+            (logs / f'qemu-{mode}.log').write_bytes(output)
+            selector.close()
             process.terminate()
             try:
                 process.wait(timeout=10)
