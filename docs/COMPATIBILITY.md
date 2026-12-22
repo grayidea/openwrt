@@ -36,3 +36,7 @@ Zig 0.10.1 是该上游版本要求的宿主编译器，来自 Zig 官方发行�
 ## 测试边界
 
 当前真实结果以 Actions、Release 和 `VERSION.md` 为准。没有实际 PVE VM 启动记录前，始终标为「PVE 未验证」。即便 QEMU BIOS/UEFI 冒烟测试通过，也只证明隔离 QEMU 环境下的启动及脚本检查通过。
+
+## 实际启动日志中的 fw4 提示
+
+2026-12-22 BIOS/UEFI 均通过 `fw4 check`，日志结尾为 `Ruleset passes nftables check.`。同时保留上游配置提示：PassWall2 的 `reload` 选项不受 fw4 支持；四款插件关闭时，其运行时生成的 include 文件尚不存在，fw4 提示忽略相应段。这些提示没有导致本次规则集检查失败，不能据此宣称启用后的透明代理规则已通过验证。完整原始日志随 Release 提供。
