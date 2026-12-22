@@ -1,5 +1,7 @@
 # OpenWrt PVE x86_64 定制固件
 
+已交付：[OpenWrt 25.12.7 固件与校验文件](https://github.com/grayidea/openwrt/releases/tag/openwrt-25.12.7-50941260862-verified-50953681729-1)。源码编译成功，QEMU BIOS/UEFI 启动检查通过；实际 PVE VM 尚未验证。详细证据见 [构建记录](docs/BUILD-HISTORY.md)。
+
 目标：官方 OpenWrt 25.12.7、ext4、2048 MiB 根分区、64 MiB 启动/内核分区，分别生成 Legacy BIOS 和 UEFI 镜像。版本与全部 feed 固定在 `sources.lock.json` 中，编译不会自动跟随分支更新。
 
 ## 当前验证状态

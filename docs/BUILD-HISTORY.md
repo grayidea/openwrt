@@ -14,3 +14,11 @@
 修复保留四款代理插件及其必需核心，没有关闭严格检查来跳过错误。
 
 运行 [50941260862](https://github.com/grayidea/openwrt/actions/runs/50941260862) 已完成固件编译及镜像/清单校验，BIOS 已进入 root shell，但旧测试脚本在登录完成前发送检查命令，命令丢失导致超时。固件 artifact 已保留。修复串口握手并增加回归测试后，使用独立验证工作流复用原始镜像；验证原构建记录、配置、锁文件及 SHA256，确保测试前后镜像字节不变，再执行 BIOS/UEFI 检查和发布，不重新编译。实际 PVE VM 启动尚未验证。最终交付以成功运行的 Release、SHA256SUMS、manifest 和启动测试日志为准。
+
+## 最终交付（2026-12-22）
+
+[验证任务 50953681729](https://github.com/grayidea/openwrt/actions/runs/50953681729) 已成功：17 项回归测试通过，原始固件 SHA256 校验通过，BIOS/UEFI 两种镜像均实际启动并完成分区大小、版本、网络默认配置、代理关闭状态、核心执行及防火墙检查；镜像字节未改变，没有重新编译。
+
+[正式交付 Release](https://github.com/grayidea/openwrt/releases/tag/openwrt-25.12.7-50941260862-verified-50953681729-1) 含两种 ext4 镜像、SHA256SUMS、软件包清单、完整配置、源码锁文件、版本记录及两份启动日志。固件源提交为 `a9c5c034fa59e78cd7382136544a7e2d419452d8`，验证脚本提交为 `bc5795c`。
+
+**编译：成功。QEMU BIOS/UEFI：成功。实际 PVE VM 启动：未验证。** 真实代理节点和 DNS API 证书申请尚未实测。
